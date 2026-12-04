@@ -4,8 +4,11 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const Z = new T.Vector3(0, 1, 0);
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const tau = Math.PI * 2;
+const velvetStitchHeight = 8;
+// Successive rows share part of the preceding stitch through its loops.
+const velvetRowPitch = 6;
 
-function profile(rows, unit, straight) {
+function profile(rows, unit, straight, rowPitch) {
   const radius = rows.map(row => row.stitches.length * unit / tau);
   const peak = Math.max(...radius);
   const rounded = radius.length > 4 && radius.at(-1) < peak * .65;
@@ -35,10 +38,13 @@ function profile(rows, unit, straight) {
   }) : [];
   const smoothWall=!straight && lastPeak-firstPeak>=2 &&
     radius.slice(firstPeak,lastPeak+1).every(r=>r===peak);
+  const compactRound=!straight && sphere && firstPeak>=3 && taperStart>=0 &&
+    lastPeak-firstPeak<=Math.ceil(firstPeak*.8) &&
+    Math.abs(firstPeak-(rows.length-1-lastPeak))<=2;
   const y = [0];
   for (let i = 1; i < rows.length; i++) {
     const change = Math.abs(radius[i] - radius[i-1]);
-    const step = unit * 0.92 * (rows[i].height + rows[i-1].height) / 2;
+    const step = rowPitch * (rows[i].height + rows[i-1].height) / 2;
     const travel = straight ? step : Math.sqrt(Math.max(step ** 2 - change ** 2, (step * (rounded && !growth[i] ? 0.68 : 0.16)) ** 2));
     const closingIndex=i-taperStart;
     let rise=travel;
@@ -46,7 +52,20 @@ function profile(rows, unit, straight) {
     else if (taper[closingIndex] && radius[i]<radius[i-1]) {
       rise=T.MathUtils.lerp(travel,taper[closingIndex].height-taper[closingIndex-1].height,.83);
     }
+    if (!straight && wall>=0 && i>wall && i<=wall+4 && radius[i]===radius[i-1])
+      rise*=.48+(i-wall-1)*.08;
     y.push(y[i-1]+rise);
+  }
+  if (compactRound) {
+    // A compact round distributes rows along its meridian, with a short equatorial band.
+    const raw=[...y];
+    const band=lastPeak>firstPeak ? Math.min(peak*.47,(lastPeak-firstPeak)*rowPitch*.48) : 0;
+    const cap=peak*.99-band/2;
+    for (let i=0;i<y.length;i++) {
+      if (i<=firstPeak) y[i]=cap*raw[i]/raw[firstPeak];
+      else if (i<=lastPeak) y[i]=cap+band*(i-firstPeak)/(lastPeak-firstPeak);
+      else y[i]=cap+band+cap*(raw[i]-raw[lastPeak])/(raw.at(-1)-raw[lastPeak]);
+    }
   }
   const shift = y.at(-1) / 2;
   return radius.map((r, i) => {
@@ -66,7 +85,7 @@ function profile(rows, unit, straight) {
   });
 }
 
-function ovalProfile(rows, pitch, span, thickness) {
+function ovalProfile(rows, pitch, span, thickness, rowPitch) {
   const perimeterOffset=2*span/Math.PI;
   const minimum=perimeterOffset+thickness*.42;
   let r=Math.max(minimum, (rows[0]?.stitches.length ?? 0)*pitch/tau);
@@ -84,14 +103,28 @@ function ovalProfile(rows, pitch, span, thickness) {
         direction=T.MathUtils.lerp(direction,target,modified/row.stitches.length);
       }
       const previous=rows[i-1];
-      const nominal=pitch*(row.height+previous.height)/2;
+      const nominal=velvetStitchHeight*(row.height+previous.height)/2;
       const increase=(row.stitches.length-previous.stitches.length)*pitch/tau;
       const step=Math.max(nominal*.68,Math.min(nominal*1.5,increase));
       r=Math.max(minimum,r+Math.cos(direction)*step);
-      y+=Math.sin(direction)*step;
+      y+=Math.sin(direction)*step*rowPitch/velvetStitchHeight;
     }
     return {r,y,direction};
   });
+}
+
+function softenProfiles(profile, isHinge=()=>false) {
+  let points=profile;
+  for (let pass=0;pass<2;pass++) {
+    points=points.map((point,i)=>{
+      if (i===0 || i===points.length-1 || isHinge(i)) return point;
+      const previous=points[i-1];
+      const next=points[i+1];
+      return Object.fromEntries(Object.keys(point).map(key=>[key,
+        key==='direction' ? point[key] : point[key]*.54+(previous[key]+next[key])*.23]));
+    });
+  }
+  return points;
 }
 
 function frameAt(row, angle, layout, span) {
@@ -176,7 +209,7 @@ function pullLoop(points, index, contact) {
   points[index+1]?.addScaledVector(shift,.40);
 }
 
-function fabric(rows, shape, part, pitch, thickness, span, centers, openRound, closedRound) {
+function fabric(rows, shape, part, pitch, thickness, span, rowEdges, openRound, closedRound, openStart) {
   if (!rows.length) return null;
   const rings = [];
   const flat = part.mode === 'rows';
@@ -184,10 +217,11 @@ function fabric(rows, shape, part, pitch, thickness, span, centers, openRound, c
   const recess = thickness * .41;
   if (flat) {
     rows.forEach((row, index)=>{
-      const half = row.stitches.length * pitch / 2 - thickness * .2;
+      const {left,right}=rowEdges[index];
       const {y} = shape[index];
-      rings.push([V(-half + centers[index], y, -recess), V(half + centers[index], y, -recess),
-        V(half + centers[index], y, recess), V(-half + centers[index], y, recess)]);
+      const inset=thickness*.2;
+      rings.push([V(left+inset,y,-recess),V(right-inset,y,-recess),
+        V(right-inset,y,recess),V(left+inset,y,recess)]);
     });
     const edges = [rings[0], rings.at(-1)];
     rings.unshift(edges[0].map(p=>p.clone().add(V(0,pitch*.25,0))));
@@ -212,13 +246,18 @@ function fabric(rows, shape, part, pitch, thickness, span, centers, openRound, c
       rings.push(Array.from({length:segments},(_,j)=>frameAt({...row,r},j/segments*tau,part.mode,span).p));
     });
     if (rings.length === 1) rings.push(rings[0].map(p=>p.clone().add(V(0,-thickness*.7,0))));
-    if (openRound) {
+    if (openRound || openStart) {
       const inner = [...shape].reverse().map(row=>{
         const r=Math.max(thickness*.14,row.r-recess-thickness*.47);
         return Array.from({length:segments},(_,j)=>frameAt({r,y:row.y},j/segments*tau,part.mode,0).p);
       });
-      rings.push(...inner);
-    } else if (closedRound) {
+      if (openRound) rings.push(...inner);
+      else {
+        rings.unshift(...inner);
+      }
+      if (openStart && openRound) rings.push(rings[0]);
+    }
+    if (closedRound) {
       const end=shape.at(-1);
       const r=Math.max(thickness*.10,(end.r-recess)*.58);
       const y=end.y-thickness*.33;
@@ -234,8 +273,8 @@ function fabric(rows, shape, part, pitch, thickness, span, centers, openRound, c
       indices.push(a,a+segments,b,b,a+segments,b+segments);
     }
   }
-  const capOffsets = [[0,thickness*.12],[rings.length-1,openRound ? -thickness*.15 : -thickness*.12]];
-  for (const [ring,yOffset] of capOffsets) {
+  const capOffsets = [[0,openStart ? -thickness*.12 : thickness*.12],[rings.length-1,openRound ? -thickness*.15 : -thickness*.12]];
+  for (const [ring,yOffset] of openStart && openRound ? [] : capOffsets) {
     const midpoint = vertices.length;
     vertices.push(rings[ring].reduce((center,p)=>center.add(p),V(0,0,0)).multiplyScalar(1/segments).add(V(0,yOffset,0)));
     for (let j=0;j<segments;j++) {
@@ -257,40 +296,57 @@ export function buildPart(part, parsed) {
   const group = new T.Group();
   group.userData.part = part.id;
   const rows = parsed.rows;
-  const pitch = (+part.yarn * 1.18 + +part.hook * .67) / 5.2;
-  const thickness = Math.max(pitch*.235, +part.yarn / 13);
+  const pitch=5;
+  const rowPitch=velvetRowPitch;
+  const thickness=Math.max(pitch*.235,+part.yarn*.24);
   Object.assign(group.userData, {thickness, color:part.color});
   const baseSections = rows[0]?.ovalSections;
   const straightStitches = baseSections ? (baseSections[0]+baseSections[2])/2 : (parsed.foundation-2)*.86;
   const span = part.mode === 'oval' ? Math.max(0,straightStitches*pitch/2) : 0;
-  const shape = part.mode === 'oval' ? ovalProfile(rows,pitch,span,thickness) : profile(rows,pitch,part.mode === 'rows');
+  const rawShape=part.mode==='oval' ? ovalProfile(rows,pitch,span,thickness,rowPitch) : profile(rows,pitch,part.mode==='rows',rowPitch);
+  const shape=softenProfiles(rawShape,i=>part.mode==='oval' &&
+    rows[i].loops.some(loop=>loop==='flo' || loop==='blo') &&
+    rawShape[i].direction!==rawShape[i-1].direction);
   const geos = [];
+  const stitchOrder=[];
   const threads = [];
   group.userData.threads = threads;
   const frames = [];
   const centers = [];
+  const directions = [];
+  const widths=rows.map(row=>row.stitches.length+row.skips.reduce((sum,skip)=>sum+skip.count,0));
   rows.forEach((row, i)=>{
     const {first,last}=row.positions ?? {};
-    const direction = i % 2 ? -1 : 1;
+    const side=row.notes.ws ? -1 : row.notes.rs ? 1 : -(directions[i-1] ?? -1);
+    const direction=row.notes.rev ? -side : side;
+    directions.push(direction);
     centers.push((centers[i-1] ?? 0) + (part.mode === 'rows' ?
       direction * ((last?.count ?? 1) - (first?.count ?? 1)) * pitch / 2 : 0));
   });
+  const rowEdges=part.mode==='rows' ? softenProfiles(widths.map((width,i)=>({
+    left:centers[i]-width*pitch/2,right:centers[i]+width*pitch/2
+  }))) : [];
   const lastCount=rows.at(-1)?.stitches.length ?? 0;
   const maxCount=Math.max(0,...rows.map(row=>row.stitches.length));
   const closedRound=part.mode==='mr' && rows.length>=3 && maxCount>=8 && lastCount<=6 &&
     lastCount<=maxCount*.5 && lastCount<(rows.at(-2)?.stitches.length ?? 0);
   const openRound=part.mode==='mr' && rows.length>=2 && !closedRound;
-  const core=fabric(rows,shape,part,pitch,thickness,span,centers,openRound,closedRound);
+  const openStart=part.mode==='mr' && rows.length>=2 &&
+    (rows[0].stitches.length>=8 || rows[0].stitches.length>=3 && rows[0].stitches.every(kind=>kind==='ch')) &&
+    !/\b(?:mr|magic ring)\b|טבעת קסם/i.test(part.pattern?.split(/\r?\n/,2).join(' ') ?? '');
+  const core=fabric(rows,shape,part,pitch,thickness,span,rowEdges,openRound,closedRound,openStart);
   if (core) {
     group.userData.core=core;
     group.add(core);
   }
-  const surface = (i, phase) => {
+  const surface = (i, phase, stitchIndex=Math.floor(phase)) => {
     const row = shape[i];
     const n = rows[i].stitches.length;
     if (part.mode === 'rows') {
-      const direction = i % 2 ? -1 : 1;
-      return frameAt(row, centers[i] + direction * (phase - n/2) * pitch, part.mode, 0);
+      const skipped=rows[i].skips.reduce((sum,skip)=>sum+(skip.before<=stitchIndex ? skip.count : 0),0);
+      const {left,right}=rowEdges[i];
+      const fraction=(phase+skipped)/widths[i];
+      return frameAt(row,T.MathUtils.lerp(left,right,directions[i]>0 ? fraction : 1-fraction),part.mode,0);
     }
     const current = {...row, r: Math.max(thickness * .42, row.r - 2 * span / Math.PI)};
     let fraction = phase / n;
@@ -330,8 +386,8 @@ export function buildPart(part, parsed) {
     }
     return frame;
   };
-  // Each oval stitch reaches the same seam point as the stitch it was worked into.
-  const seams=part.mode==='oval' ? rows.slice(0,-1).map((row,i)=>{
+  // Each round stitch reaches the fabric between it and the stitch it was worked into.
+  const seams=part.mode!=='rows' ? rows.slice(0,-1).map((row,i)=>{
     const from=shape[i];
     const to=shape[i+1];
     const radialDistance=(to.r-from.r)*.5;
@@ -354,15 +410,16 @@ export function buildPart(part, parsed) {
       const loop=part.mode==='oval' ? row.loops?.[j] : 'both';
       const loopShift=loop==='blo' ? -.10 : loop==='flo' ? .10 : 0;
       const points = (kind === 'ch' ? paths.ch : paths[part.stitch]).map(([x,y,z],k,all) => {
-        const at = surface(i,j+.5+x);
-        return at.p.addScaledVector(at.up, (y+loopShift) * pitch * 1.04 * (k === 0 || k === all.length-1 ? row.height : gauges[kind]))
+        const at = surface(i,j+.5+x,j);
+        return at.p.addScaledVector(at.up, (y+loopShift) * rowPitch * 1.04 * (k === 0 || k === all.length-1 ? row.height : gauges[kind]))
           .addScaledVector(at.normal,z*pitch*.78);
       });
       const next=seams[i]?.[j];
       const previous=seams[i-1];
       if (next) {
         const outerTip=kind==='ch' || part.stitch==='X' ? 5 : 4;
-        pullLoop(points,outerTip,next.point.clone().addScaledVector(next.tangent,-thickness*.18));
+        const contact=next.point.clone().addScaledVector(next.tangent,-thickness*.18);
+        pullLoop(points,outerTip,contact);
       }
       if (previous) {
         const source=Math.min(row.sources[j],previous.length-1);
@@ -372,11 +429,26 @@ export function buildPart(part, parsed) {
       }
       const curve = new T.CatmullRomCurve3(points);
       geos.push(thread(curve, thickness, (j*2.4+i*.98)%tau));
+      stitchOrder.push({row:row.number,stitch:j+1});
       threads.push(curve.getPoints(20));
       return frame;
     });
     frames.push({number:row.number, stitches});
   });
+  if (part.mode==='rows') {
+    rows.forEach((row,i)=>{
+      if (!row.turnAfter) return;
+      const edge=directions[i]>0 ? rowEdges[i].right : rowEdges[i].left;
+      const step=Math.min(pitch*.39,(shape[i].y-(shape[i+1]?.y ?? (shape[i].y-pitch)))/row.turnAfter);
+      for (let j=0;j<row.turnAfter;j++) {
+        const y=shape[i].y-step*(j+.6);
+        const points=paths.ch.map(([dx,dy,dz])=>V(edge+directions[i]*dy*pitch*.74,y-dx*step,dz*pitch*.65));
+        const curve=new T.CatmullRomCurve3(points);
+        geos.push(thread(curve,thickness*.82));
+        threads.push(curve.getPoints(20));
+      }
+    });
+  }
   if (span && rows.length) {
     for (let j=0; j<parsed.foundation; j++) {
       const x = (j + .5 - parsed.foundation / 2) * (2 * span / parsed.foundation);
@@ -387,18 +459,33 @@ export function buildPart(part, parsed) {
     }
   }
   if (geos.length) {
+    const facesPerStitch=geos[0].index.count/3;
     const geometry = mergeGeometries(geos);
     geos.forEach(g => g.dispose());
     const material = new T.MeshStandardMaterial({color: part.color, vertexColors:true, roughness:.94});
-    group.add(new T.Mesh(geometry,material));
+    const yarn=new T.Mesh(geometry,material);
+    yarn.userData.stitchOrder=stitchOrder;
+    yarn.userData.facesPerStitch=facesPerStitch;
+    group.add(yarn);
   }
-  return {group, frames, shape, openRound};
+  const openings=[];
+  if (openStart) openings.push({side:'bottom',...frames[0]});
+  if (openRound || part.mode==='oval' && shape.at(-1)?.y>pitch*.2)
+    openings.push({side:'top',...frames.at(-1)});
+  return {group, frames, shape, openRound, layout:part.mode, openings, pitch, rowPitch};
 }
 
 export function anchorAt(model, rowNumber, start, end) {
   const row = model.frames.find(r => r.number === +rowNumber);
   const frames = row?.stitches;
   if (!frames || start < 1 || start > frames.length || end < 1 || end > frames.length) return null;
+  if (model.layout==='rows' && end<start) return null;
+  if (model.layout!=='rows' && start===1 && end===frames.length && frames.length>1) {
+    const p=V(0,0,0);
+    const normal=V(0,0,0);
+    for (const frame of frames) {p.add(frame.p);normal.add(frame.normal);}
+    if (normal.lengthSq()>.1) return {p:p.multiplyScalar(1/frames.length),normal:normal.normalize()};
+  }
   const offset = (+end - +start + frames.length) % frames.length;
   const middle = (+start - 1 + offset / 2) % frames.length;
   const a = frames[Math.floor(middle)];
@@ -406,11 +493,50 @@ export function anchorAt(model, rowNumber, start, end) {
   return {p:a.p.clone().lerp(b.p,middle%1), normal:a.normal.clone().lerp(b.normal,middle%1).normalize()};
 }
 
+export function nearestStitch(model, worldPoint) {
+  const point=model.group.worldToLocal(worldPoint.clone());
+  let best, minimum=Infinity;
+  for (const row of model.frames) {
+    row.stitches.forEach((frame,i)=>{
+      const distance=frame.p.distanceToSquared(point);
+      if (distance<minimum) {
+        best={row:row.number,stitch:i+1,frame};
+        minimum=distance;
+      }
+    });
+  }
+  return best;
+}
+
+export function stitchRange(target, rowNumber, stitch, child) {
+  const row=target.frames.find(entry=>entry.number===rowNumber);
+  const n=row.stitches.length;
+  if (n<3) return {start:stitch,end:stitch};
+  const center=row.stitches[stitch-1].p;
+  const radius=Math.max(.08,Math.min(...child.frames.map(entry=>entry.stitches.length))*child.group.userData.thickness*.52);
+  let left=stitch-1, right=stitch-1;
+  for (let offset=1;offset<=Math.min(6,Math.floor((n-1)/3));offset++) {
+    const a=stitch-1-offset, b=stitch-1+offset;
+    if ((target.layout!=='rows' || a>=0) && row.stitches[(a+n)%n].p.distanceTo(center)<=radius) left=a;
+    if ((target.layout!=='rows' || b<n) && row.stitches[b%n].p.distanceTo(center)<=radius) right=b;
+  }
+  return {start:(left+n)%n+1,end:right%n+1};
+}
+
 export function seatPart(child, target, anchor) {
   target.group.updateWorldMatrix(true,false);
-  const pos = target.group.localToWorld(anchor.p.clone());
-  const normal = anchor.normal.clone().transformDirection(target.group.matrixWorld);
-  const bottom = child.shape.at(-1)?.y ?? 0;
-  child.group.quaternion.setFromUnitVectors(Z, normal);
-  child.group.position.copy(pos).addScaledVector(normal, -bottom - 0.16);
+  child.group.updateWorldMatrix(true,false);
+  const position=target.group.localToWorld(anchor.p.clone());
+  const normal=anchor.normal.clone().applyMatrix3(new T.Matrix3().getNormalMatrix(target.group.matrixWorld)).normalize();
+  const origin=child.group.getWorldPosition(new T.Vector3());
+  const box=new T.Box3().setFromObject(child.group);
+  const midpoint=box.getCenter(new T.Vector3()).sub(origin);
+  let support=Infinity;
+  for (const row of child.frames) for (const frame of row.stitches) {
+    const point=child.group.localToWorld(frame.p.clone()).sub(origin);
+    support=Math.min(support,point.dot(normal));
+  }
+  midpoint.addScaledVector(normal,support-midpoint.dot(normal));
+  const contact=child.group.userData.thickness*.55+target.group.userData.thickness*.45;
+  child.group.position.copy(position).sub(midpoint).addScaledVector(normal,contact);
 }

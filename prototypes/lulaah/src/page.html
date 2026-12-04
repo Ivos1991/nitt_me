@@ -11,7 +11,7 @@
 header{background:#fffefa;border-bottom:1px solid var(--line)}.top{max-width:1450px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px clamp(12px,3vw,42px)}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:14px;background:#eee1f2;color:#613c75;display:grid;place-items:center;font-size:25px}.brand strong{font-size:23px;display:block}.actions{display:flex;gap:7px}.quiet{background:transparent}
 main{max-width:1450px;margin:auto;padding:23px clamp(12px,3vw,42px) 26px}.project{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}.project p{font-size:13px;margin-top:6px}.switch{display:flex;gap:4px;padding:4px;background:#eee7ef;border-radius:13px;flex-shrink:0}.switch button{background:transparent;border:0}.switch button.active{background:white;color:var(--brand);box-shadow:0 1px 4px #30253a19}
 .parts{display:flex;gap:7px;overflow:auto;padding:0 1px 10px;margin-bottom:4px}.parts button{white-space:nowrap;display:flex;align-items:center;gap:7px}.parts button.active{background:#eee2f4;color:var(--brand);border-color:#cbafd9}.dot{width:10px;height:10px;border-radius:50%;border:1px solid #30253a44}.workspace{display:grid;grid-template-columns:minmax(290px, .87fr) minmax(340px,1.4fr);gap:15px;align-items:start}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #513b5a08}.editor{padding:17px;display:grid;gap:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.options input[type=color]{padding:3px;height:36px}.wide{grid-column:span 2}.fieldhint{font-weight:normal}.code{resize:vertical;width:100%;min-height:224px;background:#f9f6fa;border:1px solid var(--line);border-radius:11px;padding:11px;line-height:1.65;font:14px/1.65 ui-monospace,monospace;unicode-bidi:plaintext;text-align:start}.status{font-size:12px;color:#397253;background:#edf5ee;border-radius:9px;padding:8px 10px;min-height:33px}.status.error{background:#fbece7;color:#932f2a}details{font-size:13px;color:var(--muted);line-height:1.55}summary{cursor:pointer;font-weight:bold}code{direction:ltr;unicode-bidi:isolate;display:inline-block}
-.preview{position:sticky;top:12px}.preview-head{padding:14px 16px;background:#fffdf9}.viewport{position:relative;background:radial-gradient(ellipse at 52% 43%,#fcf8f1 0%,#eee6ed 66%,#e6dce8 100%);height:clamp(410px,65vh,680px);overflow:hidden}.viewport canvas{width:100%;height:100%;display:block;touch-action:none}.view-actions{display:flex;align-items:center;gap:6px;position:absolute;bottom:11px;left:11px;direction:ltr}.view-actions button{min-width:38px;padding:6px 9px;background:#fffefaee}.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:25px;text-align:center}.empty[hidden],[hidden]{display:none!important}.foot{padding:10px 14px;font-size:12px;color:var(--muted);min-height:36px}.assembly-note{line-height:1.6;font-size:13px;color:var(--muted)}.danger{color:#9e383b}.compact{font-size:12px;padding:6px 8px}.attachments{display:grid;gap:8px}.attachments button{text-align:right}.divider{height:1px;background:var(--line)}dialog{border:1px solid var(--line);background:var(--panel);border-radius:18px;color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px}dialog::backdrop{background:#251b33a2}dialog form{display:grid;gap:14px}.dialog-actions{justify-content:flex-end}.projectlist{display:grid;gap:7px;max-height:45vh;overflow:auto}
+.preview{position:sticky;top:12px}.preview-head{padding:14px 16px;background:#fffdf9}.viewport{position:relative;background:radial-gradient(ellipse at 52% 43%,#fcf8f1 0%,#eee6ed 66%,#e6dce8 100%);height:clamp(410px,65vh,680px);overflow:hidden}.viewport canvas{width:100%;height:100%;display:block;touch-action:none}.view-actions{display:flex;align-items:center;gap:6px;position:absolute;bottom:11px;left:11px;direction:ltr}.view-actions button{min-width:38px;padding:6px 9px;background:#fffefaee}.view-actions .icon-button{display:grid;place-items:center;width:44px;height:44px;padding:0}.view-actions .icon-button[aria-pressed="true"]{background:var(--accent,#613c75);color:#fff}.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:25px;text-align:center}.empty[hidden],[hidden]{display:none!important}.foot{padding:10px 14px;font-size:12px;color:var(--muted);min-height:36px}.assembly-note{line-height:1.6;font-size:13px;color:var(--muted)}.danger{color:#9e383b}.compact{font-size:12px;padding:6px 8px}.stitch-numbers{display:flex;gap:4px;overflow:auto;padding:3px 1px;direction:ltr}.stitch-numbers button{padding:4px 8px;font-size:12px}.marker{position:absolute;pointer-events:none;transform:translate(-50%,-117%);padding:3px 7px;color:white;background:#613c75;border-radius:9px;font-size:12px;white-space:nowrap}.placement{padding:6px 10px;background:#f1e7f6;font-size:13px}.attachments{display:grid;gap:8px}.attachments button{text-align:right}.assembly-panel{display:grid;gap:10px}.assembly-panel .options{margin:8px 0}.sew-actions{flex-wrap:wrap}#sewPanel .row label{flex:1}#openingJoin:not(:has(#openingAdvanced[open])) .opening-source>.options{display:none}.sew-guide{position:absolute;inset:0;pointer-events:none}.sew-guide .row-source{background:#147f77}.sew-guide span{position:absolute;width:8px;height:8px;border:1px solid white;background:#734a88;border-radius:50%;transform:translate(-50%,-50%)}#openingJoin>p,#openingJoin>label,#openingSources,#openingJoin>.row,#openingStatus{margin-top:8px}#openingSources label{display:flex;align-items:center;gap:6px}#openingSources input{width:auto}.divider{height:1px;background:var(--line)}dialog{border:1px solid var(--line);background:var(--panel);border-radius:18px;color:var(--ink);width:min(440px,calc(100% - 24px));padding:20px}dialog::backdrop{background:#251b33a2}dialog form{display:grid;gap:14px}.dialog-actions{justify-content:flex-end}#connectionHistory .attachments,#connectionHistoryAction,#connectionHistorySelection{margin-top:8px}.project-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.project-entry button:first-child{text-align:right}.projectlist{display:grid;gap:7px;max-height:45vh;overflow:auto}
 @media(max-width:705px){.top{padding:9px 12px}.brand strong{font-size:19px}.logo{width:35px;height:35px;font-size:21px}.brand small{display:none}main{padding-top:16px}.project{margin-bottom:10px}h1{font-size:20px}.switch button{padding:7px}.workspace{display:flex;flex-direction:column;gap:10px}.card{width:100%}.preview{position:sticky;top:0;order:-1;z-index:1}.preview-head{padding:8px 12px}.preview-head h2{font-size:14px}.viewport{height:clamp(160px,30dvh,290px)}.foot{padding:6px 10px;min-height:27px}.editor{padding:12px}.code{min-height:200px}.parts{padding-bottom:7px}.view-actions{bottom:6px;left:6px}.view-actions button{padding:4px 7px;min-width:31px}}
 </style>
 </head>
@@ -21,12 +21,15 @@ main{max-width:1450px;margin:auto;padding:23px clamp(12px,3vw,42px) 26px}.projec
 <div class="actions"><button id="projects" class="quiet">פרויקטים</button><button id="newProject" class="primary">＋ פרויקט</button></div>
 </div></header>
 <main>
+<p id="noProjects" class="card editor" hidden>אין פרויקטים. לחצי על ＋ פרויקט כדי להתחיל.</p>
+<div id="projectContent">
 <div class="project">
 <div><h1 id="projectName"></h1><p class="muted" id="projectInfo"></p></div>
 <div class="switch" aria-label="מצב עבודה"><button id="editMode">עריכת חלק</button><button id="assemblyMode">הרכבה</button></div>
 </div>
 <nav aria-label="חלקים בפרויקט" class="parts" id="parts"></nav>
-<div class="workspace">
+<p id="noParts" class="card editor" hidden>אין חלקים בפרויקט הזה. לחצי על ＋ חלק כדי ליצור חלק חדש.</p>
+<div class="workspace" id="workspace">
 <section class="card editor" id="editor">
 <div class="row"><h2>הוראות סריגה</h2><button class="compact danger" id="deletePart">מחיקת חלק</button></div>
 <div class="options">
@@ -34,6 +37,7 @@ main{max-width:1450px;margin:auto;padding:23px clamp(12px,3vw,42px) 26px}.projec
 <label>סוג סריגה<select id="mode"><option value="mr">טבעת קסם (MR)</option><option value="rows">שורות</option><option value="oval">אובלי</option></select></label>
 <label>עובי חוט במ״מ<input id="yarn" type="number" min="0.5" max="12" step="0.1"></label>
 <label>מסרגה במ״מ<input id="hook" type="number" min="0.5" max="16" step="0.1"></label>
+<small class="wide">עובי החוט וגודל המסרגה משותפים לכל חלקי הפרויקט. כיול קטיפה: עין ברוחב 5 מ״מ ובגובה 8 מ״מ. השורות חופפות בכ־2 מ״מ.</small>
 <label>צבע חוט<input id="color" type="color"></label>
 <label>סוג העין<select id="stitch"><option>X</option><option>V</option></select></label>
 </div>
@@ -43,37 +47,89 @@ main{max-width:1450px;margin:auto;padding:23px clamp(12px,3vw,42px) 26px}.projec
 <p>כל שורה מייצגת שורה או סיבוב. אפשר להשתמש בקיצורים באנגלית או בשמות עיניים בעברית. בלחיצה על Enter נוסף מספר השורה הבאה. אחרי טווח כמו <code>R8–R14</code> יופיע <code>R15:</code>. האפליקציה מוסיפה בסוגריים את סך העיניים בסוף השורה כשיורדים שורה או יוצאים מהעורך.</p>
 <p><code>R1: 6 sc in MR (6)</code><br><code>R2: 6 inc (12)</code><br><code>R3: (sc, inc) x 6 (18)</code><br><code>R4–6: 18 sc</code></p>
 <p><code>sc</code> חצי עמוד, <code>inc</code> הגדלה, <code>dec</code> צמצום, <code>ch</code> עין שרשרת, <code>slst</code> עין שטוחה, <code>hdc</code> עמוד קצר, <code>dc</code> עמוד, <code>tr</code> עמוד כפול.</p>
+<p>בשורות, <code>ch 1 and turn</code>, <code>ch1, turn</code> או <code>turn</code> מסיימים את השורה. שרשרת העלייה מוצגת בקצה ואינה נספרת. אפשר גם לכתוב <code>skip 1 stitch</code>, <code>dc 2 together</code> או <code>repeat (sc, inc) 3 times</code>.</p>
 <p>באובלי סורגים בצד אחד של שרשרת הבסיס, מקיפים את הקצה, חוזרים בצד השני ומקיפים את הקצה שממנו התחלנו. לדוגמה, <code>R1: 8 sc, 3 sc in next stitch, 8sc, 2 sc in last stitch (21)</code> הוא סיבוב אחד. אפשר לציין שרשרת בסיס בשורה שלפניו. סריגה דרך שתי הלולאות יוצרת בסיס שטוח. לפתיחת קימור כתבי למשל <code>R2: BLO 21sc</code> כלפי חוץ או <code>R2: FLO 21sc</code> כלפי פנים. בשורות אפשר לכתוב <code>9sc, inc in the last stitch</code> או <code>9 חצי עמוד, הגדלה בעין האחרונה</code>.</p></details>
 </section>
 <section class="card editor" id="assembly" hidden>
-<div class="row"><h2>חיבור חלקים</h2><button class="compact" id="free">גרירה חופשית</button></div>
-<p class="assembly-note">בחרי חלק לחיבור ולחצי על מקום במודל היעד, או הזיני שורה וטווח עיניים. החיבור משתמש בקצה השורה האחרונה של החלק הנבחר.</p>
-<label>החלק לחיבור<select id="child"></select></label>
+<div class="row"><h2>הרכבה</h2><div class="row"><button class="primary" id="addConnection">הוספת חיבור</button></div></div>
+<details id="connectionHistory">
+<summary>היסטוריית חיבורים</summary>
+<div class="attachments" id="links" aria-label="חיבורים שמורים"></div>
+<div id="connectionHistoryAction" hidden>
+<p id="connectionHistorySelection" class="assembly-note"></p>
+<button id="showSavedSide" hidden>הצגת תפר צד</button>
+<button id="cancelSelectedConnection" class="danger">ביטול החיבור</button>
+</div>
+</details>
+<section id="posePanel" class="assembly-panel" hidden>
+<h2>תנוחת חלק מחובר</h2>
+<label>חלק להנעה<select id="posePart"></select></label>
+<p class="assembly-note" id="poseHint"></p>
+<label>למטה / למעלה <output id="pose-value-lift"></output><input id="pose-lift" type="range" dir="ltr" min="-95" max="95" step="1" value="0"></label>
+<label>אחורה / קדימה <output id="pose-value-forward"></output><input id="pose-forward" type="range" dir="ltr" min="-95" max="95" step="1" value="0"></label>
+<div class="row sew-actions"><button id="poseRelax">יד לצד הגוף</button><button id="poseSit">רגל לישיבה</button><button id="poseReset">איפוס</button></div>
+</section>
+<section id="rowJoinPanel" class="assembly-panel" hidden>
+<h2>חיבור לפי שורות</h2>
+<label>סוג חיבור<select id="rowJoinType"><option value="rows">שורה שלמה לשורה שלמה</option><option value="sideRows">חיבור לצד · סגירת הפתח בשתי שכבות</option><option value="eyePair">עין לעין בחצי עמוד</option></select></label>
+<p id="rowJoinInstruction" class="assembly-note"></p>
+<details><summary>בחירה מרשימת השורות</summary>
+<div class="options"><label>חלק<select id="rowPickPart"></select></label><label>שורה<select id="rowPickRow"></select></label>
+<label id="rowPickEyeField" hidden><span id="rowPickEyeLabel">מרכז התפר בגוף</span><input id="rowPickEye" type="number" min="1" step="1" value="1"></label>
+<button id="rowPick">בחירת שורה</button></div>
+</details>
+<div class="row sew-actions"><button class="primary" id="saveRows" disabled>שמירת חיבור</button><button id="resetRows">בחירה מחדש</button><button id="detachRows" hidden>ניתוק</button></div>
+</section>
+<div id="sewPanel" class="assembly-panel" hidden>
+<p class="assembly-note">גררי חלק למקום הרצוי על המודל. אחרי השחרור תוכלי לבדוק את החיבור ולשמור.</p>
+<div class="row"><label>חלק לחיבור<select id="child"></select></label><button class="compact" id="free" aria-pressed="false">גרירה</button></div>
 <label>חלק יעד<select id="target"></select></label>
+<details id="sewPrecision">
+<summary>דיוק לפי עיניים</summary>
 <div class="options">
-<label>שורה<input id="anchorRow" type="number" min="1" step="1"></label>
+<label>שורה<input id="anchorRow" type="number" min="0" step="1"></label>
 <label>מעין<input id="anchorStart" type="number" min="1" step="1"></label>
 <label>עד עין<input id="anchorEnd" type="number" min="1" step="1"></label>
+<label>סיבוב במעלות<input id="sewAngle" type="number" min="-360" max="360" step="5"></label>
 </div>
-<div class="row"><button class="primary" id="attach">חיבור לחלק היעד</button><button id="detach">ניתוק</button></div>
+<div class="stitch-numbers" id="stitchNumbers" aria-label="מספרי העיניים בשורת היעד"></div>
+<button id="previewSew">תצוגה מקדימה</button>
+</details>
+<div class="row" id="sewRotate" hidden><button id="turnLeft">סובבי שמאלה</button><button id="turnRight">סובבי ימינה</button></div>
+<div class="row sew-actions"><button class="primary" id="attach">שמירת חיבור</button><button id="cancelSew">ביטול תצוגה</button><button id="detach">ניתוק</button></div>
+</div>
 <div class="status" role="status" id="assemblyStatus"></div>
-<div class="divider"></div>
-<div class="attachments" id="links"></div>
+<section id="openingJoin" class="assembly-panel" hidden>
+<h2>המשך סריגה מפתחים</h2>
+<label>פתח יעד<select id="openingTarget"></select></label>
+<div id="openingSources" class="attachments"></div>
+<details id="openingAdvanced"><summary>שרשרת חיבור ואפשרויות דיוק</summary>
+<label>עיני שרשרת בין שתי רגליים<input id="openingChain" type="number" min="0" max="24" value="0"></label>
+</details>
+<div class="row"><button type="button" class="primary" id="joinOpenings">חיבור פתחים</button><button type="button" id="openingDemo">דוגמת גוף ורגליים</button></div>
+<div id="openingStatus" class="status" role="status"></div>
+</section>
 </section>
 <section class="card preview">
 <div class="row preview-head"><h2 id="previewTitle">תצוגה תלת־ממדית</h2><small id="previewMeta"></small></div>
 <div class="viewport" id="viewport">
 <div class="empty" id="empty" hidden><p></p></div>
-<div class="view-actions"><button id="zoomOut" aria-label="התרחקות">−</button><button id="zoomIn" aria-label="התקרבות">＋</button><button id="reset" aria-label="איפוס תצוגה">⌂</button></div>
+<div class="sew-guide" id="sewGuide" aria-hidden="true"></div>
+<div class="marker" id="rowLabel" hidden></div>
+<div class="marker" id="placementMarker" hidden></div>
+<div class="view-actions" role="group" aria-label="כלי תצוגת המודל"><button type="button" id="poseMode" class="icon-button" aria-label="הנעת חלקים" title="הנעת חלקים" aria-controls="posePanel" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg></button><button id="zoomOut" aria-label="התרחקות">−</button><button id="zoomIn" aria-label="התקרבות">＋</button><button id="reset" aria-label="איפוס תצוגה">⌂</button></div>
 </div>
+<div class="placement" id="placement" role="status" hidden></div>
 <div class="foot" id="viewHelp">גררי לסיבוב · צבטי או גללי לזום</div>
 </section>
+</div>
 </div>
 </main>
 <dialog id="dialog"><form id="dialogForm">
 <h2 id="dialogTitle"></h2>
 <label id="nameField">שם<input id="dialogName" maxlength="60" required></label>
 <label id="kindField">סוג פרויקט<select id="projectKind"><option>אמיגורומי</option><option>סריגה כללית</option></select></label>
+<p id="deleteMessage" hidden></p>
 <div class="projectlist" id="projectList"></div>
 <div class="row dialog-actions"><button type="button" id="cancel">סגירה</button><button class="primary" id="confirm">יצירה</button></div>
 </form></dialog>

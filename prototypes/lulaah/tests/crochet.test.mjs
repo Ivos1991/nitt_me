@@ -80,4 +80,4 @@ assert(radialChange(6) < radialChange(1), 'the widening base eases into the wall
 assert(profile[8].r > profile[6].r && profile[8].r > profile[10].r, 'the wall curves outward slightly');
 assert(radialChange(11) < radialChange(15), 'the first decrease eases into the closing curve');
 assert(verticalChange(11) > verticalChange(16), 'the final decreases flatten toward the closure');
-assert.equal(openHead.shape[11].r, profile[11].r, 'closing later rounds preserves the earlier taper');
+assert(Math.abs(openHead.shape[11].r-profile[11].r)<0.1, 'closing later rounds keeps the earlier taper within 0.1 mm');
